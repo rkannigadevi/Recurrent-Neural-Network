@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Learn RNN from Scratch – Beginner Friendly Guide</title>
+    <meta name="description" content="A simple, interactive, beginner-friendly guide to Recurrent Neural Networks (RNN).">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="light-mode">
+
+    <!-- Dark Mode Toggle -->
+    <div class="theme-toggle">
+        <button id="dark-mode-btn" aria-label="Toggle Dark Mode">🌙 Dark Mode</button>
+    </div>
+
+    <!-- 1. Hero Section -->
+    <header class="hero glass-panel" id="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Learn Recurrent Neural Networks <span>Easily</span></h1>
+            <p class="hero-subtitle">Understand sequence learning step by step without the complexity.</p>
+            <a href="#intro-nn" class="btn-primary animate-bounce">Start Learning</a>
+        </div>
+        <div class="hero-bg-shapes">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- 2. Introduction to Neural Networks -->
+        <section id="intro-nn" class="section glass-section">
+            <h2>Introduction to Neural Networks</h2>
+            <p><strong>Artificial Neural Networks (ANN)</strong> are inspired by the human brain, taking inputs, processing them through hidden layers, and providing an output. However, they have a major flaw: <strong>They have no memory.</strong></p>
+            <p>If you feed a normal neural network a sequence (like words in a sentence), it treats each word independently. It completely forgets what word came just before it, making it terrible at understanding context. Sequence data requires a network with <em>memory</em>.</p>
+        </section>
+
+        <!-- 3. What is RNN? -->
+        <section id="what-is-rnn" class="section glass-section highlight-border">
+            <h2>What is an RNN?</h2>
+            <p>A <strong>Recurrent Neural Network (RNN)</strong> is a special type of AI designed specifically to remember the past. It has a built-in memory loop that allows information to persist.</p>
+            <p>Think of it like reading a book: as you read this word, you haven't forgotten the words from the beginning of the sentence. That running context is possible because RNNs have <strong>loops</strong> that pass previous information forward.</p>
+        </section>
+
+        <!-- 4. Real-Life Analogy -->
+        <section id="analogies" class="section glass-section">
+            <h2>Real-Life Analogies</h2>
+            <div class="grid-3">
+                <div class="card glass-card hover-lift">
+                    <div class="card-icon">📖</div>
+                    <h3>Reading a Sentence</h3>
+                    <p>Understanding a sentence word by word while remembering previous words for context.</p>
+                </div>
+                <div class="card glass-card hover-lift">
+                    <div class="card-icon">💬</div>
+                    <h3>WhatsApp Typing</h3>
+                    <p>Predicting the very next word in your chat based on what you just typed.</p>
+                </div>
+                <div class="card glass-card hover-lift">
+                    <div class="card-icon">🎵</div>
+                    <h3>Listening to Music</h3>
+                    <p>Anticipating the next note in a song by remembering the melody played so far.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Important Terminologies -->
+        <section id="terminologies" class="section glass-section">
+            <h2>Important Terminologies</h2>
+            <p class="subtitle">Hover over the terms to understand what they mean!</p>
+            <div class="term-grid">
+                <!-- Terminologies with tooltip data attr -->
+                <div class="term-card" data-tooltip="The actual data fed into the network step by step (e.g., words, stock prices).">Input Sequence</div>
+                <div class="term-card" data-tooltip="The 'memory' of the network that holds past information.">Hidden State</div>
+                <div class="term-card" data-tooltip="The prediction or result produced at a given step.">Output</div>
+                <div class="term-card" data-tooltip="The learned parameters that multiply with inputs to find patterns.">Weights</div>
+                <div class="term-card" data-tooltip="One single moment in the sequence (e.g., word #3 in a 10-word sentence).">Time Step</div>
+                <div class="term-card" data-tooltip="The training method used to update weights in an RNN by unrolling the loop.">Backpropagation Through Time</div>
+                <div class="term-card" data-tooltip="A major problem where older memory gets diluted and completely forgotten.">Vanishing Gradient</div>
+                <div class="term-card" data-tooltip="How many items/timesteps are in the entire sequence.">Sequence Length</div>
+            </div>
+        </section>
+
+        <!-- 6. How RNN Works (Visualization) -->
+        <section id="visualization" class="section glass-section">
+            <h2>How RNN Works (Visualization)</h2>
+            <p>An RNN takes an input at step sequence, produces a hidden state (memory), and passes it to the next step.</p>
+            
+            <div class="rnn-viz-container">
+                <div class="rnn-controls">
+                    <button id="viz-btn" class="btn-secondary">▶ Play Animation</button>
+                    <button id="viz-reset" class="btn-outline">Reset</button>
+                </div>
+                
+                <div class="rnn-timeline" id="rnn-timeline">
+                    <!-- Step 1 -->
+                    <div class="rnn-step" id="step-1">
+                        <div class="viz-input">x₁</div>
+                        <div class="viz-arrow-down">↓</div>
+                        <div class="viz-rnn-cell">RNN Cell</div>
+                        <div class="viz-arrow-up">↑</div>
+                        <div class="viz-output">h₁</div>
+                    </div>
+                    <!-- Connector arrow -->
+                    <div class="viz-arrow-right" id="arrow-1-2">→</div>
+                    
+                    <!-- Step 2 -->
+                    <div class="rnn-step" id="step-2">
+                        <div class="viz-input">x₂</div>
+                        <div class="viz-arrow-down">↓</div>
+                        <div class="viz-rnn-cell">RNN Cell</div>
+                        <div class="viz-arrow-up">↑</div>
+                        <div class="viz-output">h₂</div>
+                    </div>
+                    <!-- Connector arrow -->
+                    <div class="viz-arrow-right" id="arrow-2-3">→</div>
+                    
+                    <!-- Step 3 -->
+                    <div class="rnn-step" id="step-3">
+                        <div class="viz-input">x₃</div>
+                        <div class="viz-arrow-down">↓</div>
+                        <div class="viz-rnn-cell">RNN Cell</div>
+                        <div class="viz-arrow-up">↑</div>
+                        <div class="viz-output">h₃</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Simple Worked-Out Numerical Example -->
+        <section id="math-example" class="section glass-section">
+            <h2>Let's Do The Math!</h2>
+            <p>Don't panic! The math is simple if we use basic numbers. Let's calculate the hidden state step-by-step.</p>
+            
+            <div class="math-box">
+                <div class="math-formula">
+                    <strong>Formula:</strong> <span>h<sub>t</sub> = tanh(W<sub>x</sub>·x<sub>t</sub> + W<sub>h</sub>·h<sub>t-1</sub>)</span>
+                </div>
+                
+                <div class="math-given">
+                    <p><strong>Input sequence (x):</strong> [1, 2, 3]</p>
+                    <p><strong>W<sub>x</sub> (Input Weight):</strong> 0.5</p>
+                    <p><strong>W<sub>h</sub> (Hidden Weight):</strong> 0.8</p>
+                    <p><strong>h<sub>0</sub> (Initial Memory):</strong> 0</p>
+                </div>
+
+                <div class="math-playground">
+                    <button id="calc-step-btn" class="btn-primary">👉 Calculate Next Step</button>
+                    <div id="calc-results" class="calc-results">
+                        <!-- Step results will appear here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Why RNN is Powerful -->
+        <section id="why-powerful" class="section glass-section">
+            <h2>Why is RNN Powerful?</h2>
+            <ul class="check-list">
+                <li><span>🧠</span> <strong>Remembers past information:</strong> It doesn't treat inputs in isolation.</li>
+                <li><span>🔮</span> <strong>Good for sequence prediction:</strong> It excels at guessing the future based on a historical sequence.</li>
+                <li><span>📈</span> <strong>Learns patterns over time:</strong> Can identify temporal dependencies (like seasonality in stock prices).</li>
+            </ul>
+        </section>
+
+        <!-- 9. Metrics Used in RNN -->
+        <section id="metrics" class="section glass-section">
+            <h2>Evaluating RNN Models (Metrics)</h2>
+            
+            <div class="metrics-container">
+                <div class="metrics-column">
+                    <h3 class="metrics-title">For Classification</h3>
+                    <p class="metrics-sub">e.g., Sentiment Analysis</p>
+                    <div class="metric-card"><strong>Accuracy:</strong> Overall percentage of correct guesses.</div>
+                    <div class="metric-card"><strong>Precision:</strong> When it predicts 'Yes', how often is it actually 'Yes'?</div>
+                    <div class="metric-card"><strong>Recall:</strong> Out of all actual 'Yes', how many did it find?</div>
+                    <div class="metric-card"><strong>F1-score:</strong> The balance between Precision and Recall.</div>
+                </div>
+                
+                <div class="metrics-column">
+                    <h3 class="metrics-title">For Prediction</h3>
+                    <p class="metrics-sub">e.g., Stock Prices</p>
+                    <div class="metric-card"><strong>MSE:</strong> Mean Squared Error. Penalizes larger errors heavily.</div>
+                    <div class="metric-card"><strong>RMSE:</strong> Root Mean Squared Error. Keeps the error in the original units.</div>
+                    <div class="metric-card"><strong>MAE:</strong> Mean Absolute Error. The average of all the simple differences.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 10. Where RNN is Used -->
+        <section id="applications" class="section glass-section">
+            <h2>Where is RNN practically Used?</h2>
+            <div class="icon-grid">
+                <div class="icon-item">
+                    <div class="icon-box">✍️</div><span>Text Prediction</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">🌍</div><span>Translation</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">😊</div><span>Sentiment Analysis</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">🎙️</div><span>Speech Recognition</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">📈</div><span>Stock Prediction</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">🌦️</div><span>Weather Forecast</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">📝</div><span>Handwriting</span>
+                </div>
+                <div class="icon-item">
+                    <div class="icon-box">🤖</div><span>Chatbots</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 11. Best Data Types for RNN -->
+        <section id="data-types" class="section glass-section">
+            <h2>Best Data Types for RNN</h2>
+            <div class="data-types-list">
+                <div class="data-badge">✔ Sequential Data</div>
+                <div class="data-badge">✔ Time Series Data</div>
+                <div class="data-badge">✔ Text Data</div>
+                <div class="data-badge">✔ Audio Data</div>
+                <div class="data-badge">✔ Sensor Streams</div>
+            </div>
+        </section>
+
+        <!-- 12. Limitations of Basic RNN -->
+        <section id="limitations" class="section glass-section alert-section">
+            <h2>Limitations of a Basic RNN</h2>
+            <div class="limitation-items">
+                <p>⚠️ <strong>Forgets long-term information:</strong> If a sequence is too long, it forgets the beginning.</p>
+                <p>⚠️ <strong>Vanishing Gradient Issue:</strong> During training, updates become so small they stall the neural network.</p>
+            </div>
+            
+            <div class="solutions-box">
+                <h3>The Solution? Advanced RNNs:</h3>
+                <p>👉 <strong>LSTM</strong> (Long Short-Term Memory)</p>
+                <p>👉 <strong>GRU</strong> (Gated Recurrent Unit)</p>
+            </div>
+        </section>
+
+        <!-- 13. Comparison Table -->
+        <section class="section glass-section">
+            <h2>Network Comparison</h2>
+            <div class="table-responsive">
+                <table class="glass-table">
+                    <thead>
+                        <tr>
+                            <th>Feature</th>
+                            <th>ANN (Artificial NN)</th>
+                            <th>CNN (Convolutional NN)</th>
+                            <th>RNN (Recurrent NN)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Best Data Type</strong></td>
+                            <td>Tabular Data</td>
+                            <td>Images / Video</td>
+                            <td>Sequential / Time Series</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Memory</strong></td>
+                            <td>No</td>
+                            <td>No</td>
+                            <td>Yes</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Input Size</strong></td>
+                            <td>Fixed</td>
+                            <td>Fixed</td>
+                            <td>Variable (Flexible)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Example Case</strong></td>
+                            <td>House Pricing</td>
+                            <td>Facial Recognition</td>
+                            <td>Language Translation</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 14. Interactive Quiz Section -->
+        <section id="quiz" class="section glass-section">
+            <h2>Test Your Knowledge</h2>
+            <div class="quiz-container" id="quiz-container">
+                <div id="quiz-question-box">
+                    <p class="quiz-count">Question <span id="q-num">1</span> of 5</p>
+                    <h3 id="question-text"></h3>
+                    <div class="quiz-options" id="quiz-options">
+                        <!-- Options generated by JS -->
+                    </div>
+                </div>
+                
+                <div class="quiz-result hidden" id="quiz-result">
+                    <h3>Quiz Complete! 🎉</h3>
+                    <p>Your Score: <span id="quiz-score">0</span> / 5</p>
+                    <button id="retry-btn" class="btn-secondary">Retry Quiz</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 15. Final Summary Section -->
+        <section class="section summary-section glass-section highlight-border">
+            <h2>To Sum it up...</h2>
+            <h3 class="big-summary">"RNN is used when <strong>order matters.</strong>"</h3>
+            <p>Whenever past context helps predict future outcomes, Recurrent Neural Networks are your go-to architecture.</p>
+        </section>
+
+    </main>
+
+    <!-- 16. Footer -->
+    <footer class="glass-footer">
+        <p>Created for Deep Learning Beginners ✨</p>
+        <p class="footer-small">Responsive design • Built with HTML, CSS & Vanilla JS</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="script.js"></script>
+</body>
+</html>
